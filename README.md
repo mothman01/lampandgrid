@@ -17,17 +17,15 @@ Tailwind CSS, Cloudflare Pages), so it works the same way as every client site.
 | `src/pages/`                    | Home, services, work, about, contact, accessibility, privacy, thanks, 404.     |
 | `functions/api/contact.ts`      | The contact form handler (a Cloudflare Pages Function).                        |
 
-## Before launch
+## Still to do
 
-These are placeholders or need accounts only Michael can create:
+These need accounts or material only Michael can provide:
 
-1. **Phone number** in `business.ts` is a fictional 555 number. Use a real business line.
-2. **Booking link** (`bookingUrl` in `business.ts`): a Cal.com event for the 20-minute
+1. **Booking link** (`bookingUrl` in `business.ts`): a Cal.com event for the 20-minute
    checkup. Once set, the contact page shows the scheduler, and the privacy and
    accessibility pages mention it automatically.
-3. **Photo** on the About page: a photo of Michael alone (see the TODO in `about.astro`).
-4. **Cloudflare Pages, Turnstile and Resend**: see "Deploy to Cloudflare Pages" below.
-5. **Scores**: after the first deploy, run PageSpeed Insights (mobile) and Lighthouse and
+2. **Photo** on the About page: a photo of Michael alone (see the TODO in `about.astro`).
+3. **Scores**: after a deploy, run PageSpeed Insights (mobile) and Lighthouse and
    type the numbers into `siteScores` in `business.ts`. Until then the site doesn't show any.
 
 ## Content rules

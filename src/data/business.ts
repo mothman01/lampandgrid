@@ -49,16 +49,13 @@ export interface Business {
   social: { label: string; url: string }[];
 }
 
-// TODO before launch: the phone number is a placeholder (555-01xx is reserved for
-// fiction). Get a business line (Google Voice is free) and put it here; the header's
-// tap-to-call button, the footer and the structured data all update from this one place.
 export const business: Business = {
   name: "Lamp and Grid",
   schemaType: "ProfessionalService",
   url: "https://lampandgrid.com",
   description:
     "Fast, accessible websites for Orlando small businesses, with published prices. Veteran-owned.",
-  phone: { display: "(407) 555-0100", e164: "+14075550100" },
+  phone: { display: "(612) 594-0722", e164: "+16125940722" },
   email: "michaelcogan497@gmail.com",
   // TODO: a Cal.com link for the free 20-minute checkup, e.g. "https://cal.com/lampandgrid/checkup".
   bookingUrl: null,
