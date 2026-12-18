@@ -1,0 +1,46 @@
+---
+/**
+ * One button style for the whole site. With an href it renders a link (it goes
+ * somewhere); without one it renders a real <button> (it does something). Using the
+ * right element is what makes keyboards and screen readers treat it correctly.
+ */
+import type { HTMLAttributes } from "astro/types";
+
+type Variant = "primary" | "secondary";
+
+interface Props {
+  href?: string;
+  variant?: Variant;
+  type?: "button" | "submit";
+  class?: string;
+  /** Extra attributes passed through, e.g. data-* hooks or aria-describedby. */
+  attrs?: HTMLAttributes<"a"> & HTMLAttributes<"button">;
+}
+
+const {
+  href,
+  variant = "primary",
+  type = "button",
+  class: className = "",
+  attrs = {},
+} = Astro.props;
+
+// min-h-11 = 44px, comfortably above the 24px minimum tap target in WCAG 2.2.
+const base =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-6 py-2.5 font-semibold no-underline transition-colors";
+const variants: Record<Variant, string> = {
+  primary: "bg-accent text-accent-ink hover:bg-accent-strong",
+  secondary: "border-2 border-ink/80 text-ink hover:bg-ink hover:text-paper",
+};
+const classes = `${base} ${variants[variant]} ${className}`;
+---
+
+{href ? (
+  <a href={href} class={classes} {...attrs}>
+    <slot />
+  </a>
+) : (
+  <button type={type} class={classes} {...attrs}>
+    <slot />
+  </button>
+)}

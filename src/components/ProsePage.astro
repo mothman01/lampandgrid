@@ -1,0 +1,54 @@
+---
+/**
+ * Layout for text pages (accessibility, privacy): a title, the date it was last
+ * reviewed, and readable line lengths. Styles for the Markdown-like content below.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  /** ISO date, e.g. "2026-12-17". Update it whenever the page's facts change. */
+  updated: string;
+}
+
+const { title, description, updated } = Astro.props;
+const updatedText = new Date(`${updated}T12:00:00`).toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+---
+
+<BaseLayout title={title} description={description}>
+  <article aria-labelledby="page-title" class="container-page py-16 sm:py-20">
+    <h1 id="page-title" class="text-5xl font-extrabold sm:text-6xl">
+      {title}
+    </h1>
+    <p class="mt-4 text-muted">
+      Last updated <time datetime={updated}>{updatedText}</time>
+    </p>
+    <div class="prose-page mt-10 max-w-[68ch] text-lg">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .prose-page :global(h2) {
+    margin-top: 2.5rem;
+    font-size: 1.75rem;
+    font-weight: 800;
+  }
+  .prose-page :global(p),
+  .prose-page :global(ul) {
+    margin-top: 1rem;
+  }
+  .prose-page :global(ul) {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .prose-page :global(li + li) {
+    margin-top: 0.4rem;
+  }
+</style>

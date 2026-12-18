@@ -1,0 +1,85 @@
+---
+/**
+ * Site footer with the details customers look for most: phone, email, hours and the
+ * areas served. Everything comes from business.ts.
+ */
+import { business, siteScores } from "../data/business.ts";
+import { formatHours } from "../lib/hours.ts";
+import LogoMark from "./LogoMark.astro";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line bg-surface">
+  <div class="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <p class="flex items-center gap-2.5 font-display text-lg font-extrabold">
+        <LogoMark class="size-6" />
+        {business.name}
+      </p>
+      <p class="mt-2 text-muted">{business.description}</p>
+    </div>
+
+    <div>
+      <h2 class="font-display text-base font-bold">Phone and email</h2>
+      <ul class="mt-3 space-y-2">
+        <li>
+          <a href={`tel:${business.phone.e164}`}>{business.phone.display}</a>
+        </li>
+        <li>
+          <a href={`mailto:${business.email}`}>{business.email}</a>
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="font-display text-base font-bold">Hours</h2>
+      <ul class="mt-3 space-y-2 text-muted">
+        {business.hours.map((entry) => (
+          <li>{formatHours(entry)}</li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="font-display text-base font-bold">Service area</h2>
+      <p class="mt-3 text-muted">{business.serviceAreas.join(", ")}</p>
+    </div>
+  </div>
+
+  <div class="border-t border-line">
+    <div class="container-page flex flex-wrap justify-between gap-3 py-5 text-sm text-muted">
+      <p>
+        © {year} {business.name}
+      </p>
+      {business.social.length > 0 && (
+        <ul class="flex gap-4">
+          {business.social.map((link) => (
+            <li>
+              <a href={link.url}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <ul class="flex flex-wrap gap-x-5 gap-y-2">
+        <li>
+          <a href="/accessibility" class="text-muted">
+            Accessibility
+          </a>
+        </li>
+        <li>
+          <a href="/privacy" class="text-muted">
+            Privacy
+          </a>
+        </li>
+      </ul>
+      <p>
+        Built by Lamp and Grid
+        {siteScores.lighthouse !== null && (
+          <span>. Lighthouse performance score: {siteScores.lighthouse} out of 100</span>
+        )}
+      </p>
+      <slot />
+    </div>
+  </div>
+</footer>

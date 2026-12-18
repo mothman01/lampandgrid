@@ -1,0 +1,31 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import { navigation } from "../data/business.ts";
+---
+
+<BaseLayout title="Page not found" noindex>
+  <section aria-labelledby="page-title" class="relative overflow-hidden">
+    <div class="bg-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="container-page relative py-24">
+      <h1 id="page-title" class="text-5xl font-extrabold sm:text-6xl">
+        This page doesn't exist
+      </h1>
+      <p class="mt-5 max-w-xl text-lg text-muted">
+        The link may be old, or the address may have a typo. These pages might help:
+      </p>
+      <ul class="mt-6 space-y-2 text-lg">
+        {navigation.map((link) => (
+          <li>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-10">
+        <Button href="/" variant="secondary">
+          Go to the home page
+        </Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

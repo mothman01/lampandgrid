@@ -1,0 +1,65 @@
+---
+/**
+ * The home page's picture: a rough map of the Orlando area drawn as a grid, with one
+ * square lit, the business that customers find. It is decoration (aria-hidden): the
+ * headline next to it already says the same thing in words.
+ *
+ * Cities sit roughly where they are on a map (north at the top). Change a position by
+ * editing its row and column; the grid is 5 columns by 4 rows, counted from 0.
+ */
+const columns = 5;
+const rows = 4;
+
+const cities: { name: string; row: number; col: number }[] = [
+  { name: "Apopka", row: 0, col: 0 },
+  { name: "Sanford", row: 0, col: 3 },
+  { name: "Winter Park", row: 1, col: 2 },
+  { name: "Oviedo", row: 1, col: 4 },
+  { name: "Orlando", row: 2, col: 2 },
+  { name: "Kissimmee", row: 3, col: 2 },
+];
+const lit = { row: 2, col: 3 };
+
+const cells = Array.from({ length: rows * columns }, (_, index) => {
+  const row = Math.floor(index / columns);
+  const col = index % columns;
+  return {
+    city: cities.find((c) => c.row === row && c.col === col)?.name,
+    isLit: row === lit.row && col === lit.col,
+  };
+});
+---
+
+<div aria-hidden="true" class="hero-grid grid grid-cols-5 border-t border-l border-line">
+  {cells.map((cell) =>
+    cell.isLit ? (
+      <div class="lit relative flex aspect-square items-end border-r border-b border-line bg-accent p-1.5 font-display text-[0.7rem] leading-tight font-extrabold text-accent-ink sm:p-2.5 sm:text-sm">
+        Your business
+      </div>
+    ) : (
+      <div class="flex aspect-square items-end border-r border-b border-line p-1.5 text-[0.65rem] leading-tight text-muted sm:p-2.5 sm:text-xs">
+        {cell.city}
+      </div>
+    ),
+  )}
+</div>
+
+<style>
+  /* The one moment of motion on the site: the lamp switching on as the page loads.
+     The global reduced-motion rule shortens it to nothing for people who ask. */
+  .lit {
+    box-shadow: 0 0 48px 8px rgb(242 169 59 / 0.35);
+    animation: switch-on 900ms ease-out 250ms both;
+  }
+
+  @keyframes switch-on {
+    from {
+      background-color: transparent;
+      color: transparent;
+      box-shadow: none;
+    }
+    40% {
+      background-color: rgb(242 169 59 / 0.55);
+    }
+  }
+</style>

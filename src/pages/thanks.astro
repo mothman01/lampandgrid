@@ -1,0 +1,30 @@
+---
+/**
+ * Where the contact form sends visitors after a successful message when JavaScript is
+ * off (with JavaScript on, the form shows the same confirmation inline).
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import { business } from "../data/business.ts";
+---
+
+<BaseLayout title="Message sent" noindex>
+  <section class="container-page py-24" aria-labelledby="thanks-title">
+    <h1 id="thanks-title" class="text-4xl font-extrabold sm:text-5xl">
+      Thanks, your message was sent
+    </h1>
+    <h2 class="mt-10 text-2xl font-bold">What happens next</h2>
+    <ol class="mt-4 max-w-2xl list-decimal space-y-2 pl-6 text-lg">
+      <li>I read every message myself, usually the same day.</li>
+      <li>You'll hear back within one business day, by email or phone.</li>
+      <li>
+        Something urgent? Call <a href={`tel:${business.phone.e164}`}>{business.phone.display}</a>.
+      </li>
+    </ol>
+    <div class="mt-10">
+      <Button href="/" variant="secondary">
+        Back to the home page
+      </Button>
+    </div>
+  </section>
+</BaseLayout>

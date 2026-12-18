@@ -1,0 +1,64 @@
+---
+import ProsePage from "../components/ProsePage.astro";
+import { business } from "../data/business.ts";
+---
+
+<!--
+  Keep this page true. If the site ever adds analytics, a chat widget, a new form field or
+  another outside service, update the lists below (and the date) in the same change.
+-->
+<ProsePage
+  title="Privacy"
+  description="What information the Lamp and Grid website collects, why, who handles it and how to have it deleted."
+  updated="2026-12-17"
+>
+  <p>
+    Short version: this site collects only what you send through the contact form, uses it only to
+    reply to you, and never sells or shares it for advertising.
+  </p>
+
+  <h2>What's collected</h2>
+  <ul>
+    <li>
+      <strong>The contact form:</strong> your name, email address, phone number if you give it, and
+      your message.
+    </li>
+    <li>
+      <strong>Basic server logs:</strong> the hosting service records things like IP addresses and
+      which pages were requested, to keep the site running and secure.
+    </li>
+  </ul>
+  <p>
+    The site doesn't use advertising trackers, analytics cookies or social media pixels, and it
+    loads its fonts from this site rather than from Google.
+  </p>
+
+  <h2>Who handles it</h2>
+  <ul>
+    <li>
+      <strong>Cloudflare</strong> hosts the site and runs the form's spam check (Turnstile).
+    </li>
+    <li>
+      <strong>Resend</strong> delivers your form message to my inbox as an email.
+    </li>
+    {business.bookingUrl && (
+      <li>
+        <strong>Cal.com</strong>, if you book a call online, stores the booking details you enter
+        there.
+      </li>
+    )}
+  </ul>
+
+  <h2>How long it's kept</h2>
+  <p>
+    Form messages stay in my email so I can follow up about your project. Nothing from the form is
+    stored on the website itself. Ask any time and I'll delete them.
+  </p>
+
+  <h2>Your choices</h2>
+  <p>
+    To see, correct or delete what I have about you, email
+    <a href={`mailto:${business.email}?subject=Privacy%20request`}>{business.email}</a> and I'll
+    take care of it within 30 days.
+  </p>
+</ProsePage>

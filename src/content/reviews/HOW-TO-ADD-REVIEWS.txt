@@ -1,0 +1,14 @@
+Reviews go here, one Markdown (.md) file each. The schema in src/content.config.ts
+checks every one at build time. This .txt file is ignored.
+
+Real reviews only on a client's live site, copied word for word with permission:
+
+---
+author: Jane D.
+context: Winter Park
+rating: 5
+sample: false
+---
+The review text, exactly as the customer wrote it.
+
+Demo sites use sample: true, which shows a visible "Sample review" label.

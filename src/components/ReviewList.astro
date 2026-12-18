@@ -1,0 +1,50 @@
+---
+/**
+ * Customer reviews from the "reviews" content collection.
+ *
+ * Renders nothing at all when there are no reviews: an empty "What clients say"
+ * section looks worse than none. Reviews marked sample: true (on demo sites) carry a
+ * visible "Sample review" label so nobody mistakes them for real ones.
+ */
+import { render, type CollectionEntry } from "astro:content";
+
+interface Props {
+  reviews: CollectionEntry<"reviews">[];
+}
+
+const { reviews } = Astro.props;
+const rendered = await Promise.all(
+  reviews.map(async (review) => ({ review, Content: (await render(review)).Content })),
+);
+---
+
+{rendered.length > 0 && (
+  <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" role="list">
+    {rendered.map(({ review, Content }) => (
+      <li>
+        <figure class="flex h-full flex-col rounded-card border border-line bg-surface p-6">
+          {review.data.sample && (
+            <p class="mb-3 self-start rounded-full bg-ink/5 px-3 py-1 text-sm font-semibold">
+              Sample review
+            </p>
+          )}
+          {review.data.rating && (
+            <p class="mb-2 font-semibold" aria-label={`${review.data.rating} out of 5 stars`}>
+              <span aria-hidden="true">
+                {"★".repeat(review.data.rating)}
+                {"☆".repeat(5 - review.data.rating)}
+              </span>
+            </p>
+          )}
+          <blockquote class="text-lg">
+            <Content />
+          </blockquote>
+          <figcaption class="mt-auto pt-4 text-muted">
+            — {review.data.author}
+            {review.data.context && <span>, {review.data.context}</span>}
+          </figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+)}

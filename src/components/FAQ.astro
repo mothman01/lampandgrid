@@ -1,0 +1,26 @@
+---
+/**
+ * Frequently asked questions as native <details> disclosures: they open and close with
+ * a click, a tap or the keyboard, and screen readers announce them, all with zero JavaScript.
+ * Answers are plain text, so no HTML from content files is ever injected into the page.
+ */
+interface Props {
+  items: { question: string; answer: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="divide-y divide-line rounded-card border border-line bg-surface">
+  {items.map((item) => (
+    <details class="group px-6">
+      <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold">
+        {item.question}
+        <span aria-hidden="true" class="text-xl transition-transform group-open:rotate-45">
+          +
+        </span>
+      </summary>
+      <p class="pb-5 text-muted">{item.answer}</p>
+    </details>
+  ))}
+</div>
