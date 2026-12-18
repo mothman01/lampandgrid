@@ -1,0 +1,89 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import { business } from "../data/business.ts";
+import { projects } from "../data/work.ts";
+import { slugify } from "../lib/slug.ts";
+
+const bookHref = business.bookingUrl ?? "/contact";
+const kindLabel = {
+  client: "Client project",
+  concept: "Concept site for a fictional business",
+} as const;
+---
+
+<BaseLayout
+  title="Work"
+  description="Websites and web apps built by Lamp and Grid for real businesses: a booking and waiver system for a firearms coach and a product catalog for a 3D printing shop."
+>
+  <section aria-labelledby="page-title" class="relative overflow-hidden border-b border-line">
+    <div class="bg-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="container-page relative py-16 sm:py-20">
+      <h1 id="page-title" class="text-5xl font-extrabold sm:text-6xl">
+        Work
+      </h1>
+      <p class="mt-5 max-w-2xl text-lg text-muted sm:text-xl">
+        What each business needed, what I built, and what changed for them. Screenshots are added
+        only with the owner's permission.
+      </p>
+    </div>
+  </section>
+
+  <div class="container-page divide-y divide-line">
+    {projects.map((project) => {
+      const id = slugify(project.name);
+      return (
+        <article id={id} aria-labelledby={`${id}-title`} class="py-14 sm:py-20">
+          <div class="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+            <header>
+              <p class="text-muted">{kindLabel[project.kind]}</p>
+              <h2 id={`${id}-title`} class="mt-2 text-4xl font-extrabold sm:text-5xl">
+                {project.name}
+              </h2>
+              <p class="mt-2 text-lg">{project.trade}</p>
+              {project.url && (
+                <p class="mt-6">
+                  <a href={project.url} rel="noopener" class="font-semibold">
+                    {project.urlLabel ?? `Visit ${project.name}`}
+                  </a>
+                </p>
+              )}
+              {project.note && <p class="mt-2 text-sm text-muted">{project.note}</p>}
+            </header>
+
+            <div class="space-y-8">
+              <div>
+                <h3 class="text-xl font-bold">What they needed</h3>
+                <p class="mt-2 text-muted">{project.problem}</p>
+              </div>
+              <div>
+                <h3 class="text-xl font-bold">What I built</h3>
+                <ul class="mt-2 list-disc space-y-1 pl-5 text-muted marker:text-ink/40">
+                  {project.built.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <div class="border-l-4 border-accent pl-5">
+                <h3 class="text-xl font-bold">The result</h3>
+                <p class="mt-2">{project.result}</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <section aria-labelledby="cta-title" class="border-t border-line bg-surface">
+    <div class="container-page flex flex-col gap-6 py-16 md:flex-row md:items-center md:justify-between">
+      <div>
+        <h2 id="cta-title" class="text-3xl font-extrabold sm:text-4xl">
+          Want results like these?
+        </h2>
+        <p class="mt-2 text-lg text-muted">Start with the free 20-minute checkup.</p>
+      </div>
+      <Button href={bookHref}>Book a free checkup</Button>
+    </div>
+  </section>
+</BaseLayout>

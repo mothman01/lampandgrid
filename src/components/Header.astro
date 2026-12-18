@@ -1,0 +1,98 @@
+---
+/**
+ * Site header: name, main navigation and the one main action (book a free checkup).
+ *
+ * Client sites built from the starter lead with tap-to-call; Lamp and Grid leads with
+ * the checkup instead, because most people find a web designer, then book.
+ *
+ * Without JavaScript the menu simply shows all its links (wrapping on small screens),
+ * so nothing is ever unreachable. The small script below only adds the collapsible
+ * "Menu" button on phones.
+ */
+import { business, navigation } from "../data/business.ts";
+import LogoMark from "./LogoMark.astro";
+
+const currentPath = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
+const isCurrent = (href: string) => (href.replace(/\/$/, "") || "/") === currentPath;
+---
+
+<header class="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur" data-header>
+  <div class="container-page flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2">
+    <a
+      href="/"
+      class="flex items-center gap-2.5 font-display text-xl font-extrabold text-ink no-underline"
+    >
+      <LogoMark />
+      {business.name}
+    </a>
+
+    <div class="flex items-center gap-2 md:order-last">
+      <a
+        href="/contact"
+        class="inline-flex min-h-11 items-center rounded-md bg-accent px-4 font-semibold text-accent-ink no-underline hover:bg-accent-strong"
+      >
+        <span class="sm:hidden">Free checkup</span>
+        <span class="hidden sm:inline">Book a free checkup</span>
+      </a>
+      <button
+        type="button"
+        class="inline-flex min-h-11 items-center rounded-md border-2 border-ink/50 px-4 font-semibold md:hidden"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        data-menu-button
+        hidden
+      >
+        Menu
+      </button>
+    </div>
+
+    <nav id="site-nav" aria-label="Main" class="site-nav w-full md:ml-auto md:w-auto">
+      <ul class="flex flex-col gap-1 pb-2 md:flex-row md:items-center md:gap-1 md:pb-0">
+        {navigation.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              aria-current={isCurrent(link.href) ? "page" : undefined}
+              class="flex min-h-11 items-center rounded-md px-3 font-medium text-ink no-underline hover:bg-ink/5 aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:decoration-2"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  /* Only collapse the menu once the script has said it's running (data-menu exists). */
+  @media (width < 48rem) {
+    [data-header][data-menu="closed"] .site-nav {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-header]");
+  const button = header?.querySelector<HTMLButtonElement>("[data-menu-button]");
+
+  if (header && button) {
+    const setOpen = (open: boolean) => {
+      header.dataset.menu = open ? "open" : "closed";
+      button.setAttribute("aria-expanded", String(open));
+    };
+
+    setOpen(false);
+    button.hidden = false;
+    button.addEventListener("click", () => setOpen(header.dataset.menu !== "open"));
+
+    // Escape closes the menu and returns focus to the button, as keyboard users expect.
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && header.dataset.menu === "open") {
+        setOpen(false);
+        button.focus();
+      }
+    });
+  }
+</script>

@@ -1,0 +1,55 @@
+---
+import ProsePage from "../components/ProsePage.astro";
+import { business } from "../data/business.ts";
+---
+
+<ProsePage
+  title="Accessibility"
+  description="How Lamp and Grid makes this website usable for everyone, the standard it aims for, known limits and how to report a problem."
+  updated="2026-12-17"
+>
+  <p>
+    This website should work for everyone, including people who use a screen reader, a keyboard
+    instead of a mouse, zoomed-in text or voice control. The same goes for every site Lamp and Grid
+    builds for clients.
+  </p>
+
+  <h2>The standard</h2>
+  <p>
+    The site aims to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA, the
+    standard most often used in the United States.
+  </p>
+
+  <h2>What that means here</h2>
+  <ul>
+    <li>Text and buttons have strong color contrast, at least 4.5 to 1 for body text.</li>
+    <li>Everything works with a keyboard, with a clearly visible focus outline.</li>
+    <li>A "Skip to main content" link is the first thing a keyboard user reaches.</li>
+    <li>Pages use proper headings, landmarks, labels and table markup for screen readers.</li>
+    <li>Form fields have visible labels, and errors are explained next to the field.</li>
+    <li>Text can be zoomed to 200% without content being cut off.</li>
+    <li>If your device asks for reduced motion, the site's one small animation is turned off.</li>
+  </ul>
+
+  <h2>Known limits</h2>
+  <ul>
+    <li>
+      The contact form's spam check, from Cloudflare, needs JavaScript. Without it, please use the
+      email address below instead.
+    </li>
+    {business.bookingUrl && (
+      <li>
+        Online booking uses a scheduling service run by another company, which is outside my
+        control. You can always book by email instead.
+      </li>
+    )}
+  </ul>
+
+  <h2>Report a problem</h2>
+  <p>
+    If something on this site is hard to use, email
+    <a href={`mailto:${business.email}?subject=Accessibility%20problem`}>{business.email}</a>. Tell
+    me which page and what happened, and I'll reply within one business day and fix it as soon as I
+    can.
+  </p>
+</ProsePage>

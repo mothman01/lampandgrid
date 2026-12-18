@@ -1,0 +1,275 @@
+---
+/**
+ * Contact form.
+ *
+ * Without JavaScript it's an ordinary form: it POSTs to /api/contact and the server
+ * redirects to /thanks (or shows what to fix). The script at the bottom only improves
+ * that: it sends the form in the background and shows success or errors inline.
+ *
+ * One honest limit: Cloudflare Turnstile (the spam check) needs JavaScript, so
+ * visitors with JavaScript off are pointed to email and phone instead.
+ */
+import { PUBLIC_TURNSTILE_SITE_KEY } from "astro:env/client";
+import { business } from "../data/business.ts";
+import { HONEYPOT_FIELD, limits } from "../lib/contact.ts";
+import Button from "./Button.astro";
+
+interface Props {
+  /** Heading shown above the form; leave empty when the surrounding section has one. */
+  title?: string;
+}
+
+const { title } = Astro.props;
+
+const fields = [
+  {
+    name: "name",
+    label: "Your name",
+    type: "text",
+    autocomplete: "name",
+    required: true,
+    max: limits.name,
+  },
+  {
+    name: "email",
+    label: "Email",
+    type: "email",
+    autocomplete: "email",
+    required: true,
+    max: limits.email,
+  },
+  {
+    name: "phone",
+    label: "Phone",
+    type: "tel",
+    autocomplete: "tel",
+    required: false,
+    max: limits.phone,
+  },
+] as const;
+
+const inputClass =
+  "mt-1 block w-full rounded-lg border-2 border-ink/50 bg-surface px-3 py-2.5 text-base text-ink aria-invalid:border-danger";
+---
+
+<form
+  method="post"
+  action="/api/contact"
+  class="max-w-xl space-y-5"
+  data-contact-form
+  aria-labelledby={title ? "contact-form-title" : undefined}
+>
+  {title && (
+    <h2 id="contact-form-title" class="text-2xl font-extrabold">
+      {title}
+    </h2>
+  )}
+
+  <!-- Form-level errors and the success message. role=alert makes screen readers read it out. -->
+  <div
+    data-form-status
+    role="alert"
+    tabindex="-1"
+    class="rounded-lg p-4 font-semibold empty:p-0"
+  ></div>
+
+  {fields.map((field) => (
+    <div>
+      <label for={field.name} class="font-semibold">
+        {field.label}{" "}
+        <span class="font-normal text-muted">{field.required ? "(required)" : "(optional)"}</span>
+      </label>
+      <input
+        id={field.name}
+        name={field.name}
+        type={field.type}
+        autocomplete={field.autocomplete}
+        required={field.required}
+        maxlength={field.max}
+        aria-describedby={`${field.name}-error`}
+        class={inputClass}
+      />
+      <p
+        id={`${field.name}-error`}
+        class="mt-1 font-semibold text-danger empty:hidden"
+        data-error-for={field.name}
+      />
+    </div>
+  ))}
+
+  <div>
+    <label for="message" class="font-semibold">
+      How can I help? <span class="font-normal text-muted">(required)</span>
+    </label>
+    <textarea
+      id="message"
+      name="message"
+      rows="6"
+      required
+      minlength={limits.messageMin}
+      maxlength={limits.message}
+      aria-describedby="message-hint message-error"
+      class={inputClass}
+    ></textarea>
+    <p id="message-hint" class="mt-1 text-sm text-muted">
+      Up to {limits.message.toLocaleString("en-US")} characters.
+    </p>
+    <p
+      id="message-error"
+      class="mt-1 font-semibold text-danger empty:hidden"
+      data-error-for="message"
+    ></p>
+  </div>
+
+  <!-- Honeypot: off-screen and skipped by keyboard and screen readers, so only bots fill it in. -->
+  <div aria-hidden="true" class="absolute -left-[9999px] h-px w-px overflow-hidden">
+    <label for={HONEYPOT_FIELD}>Leave this field empty</label>
+    <input id={HONEYPOT_FIELD} name={HONEYPOT_FIELD} type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  {PUBLIC_TURNSTILE_SITE_KEY ? (
+    <div>
+      <div
+        class="cf-turnstile min-h-[65px]"
+        data-sitekey={PUBLIC_TURNSTILE_SITE_KEY}
+        data-theme="light"
+      />
+      <p
+        class="mt-1 font-semibold text-danger empty:hidden"
+        data-error-for="cf-turnstile-response"
+      />
+    </div>
+  ) : (
+    import.meta.env.DEV && (
+      <p class="rounded-lg border-2 border-danger p-3 text-danger">
+        Developer note: PUBLIC_TURNSTILE_SITE_KEY isn't set, so the form can't pass the spam check.
+        Copy .env.example to .env.
+      </p>
+    )
+  )}
+
+  <noscript>
+    <p class="rounded-lg bg-ink/5 p-3">
+      Our spam check needs JavaScript. You can also email
+      <a href={`mailto:${business.email}`}>{business.email}</a> or call
+      <a href={`tel:${business.phone.e164}`}>{business.phone.display}</a>.
+    </p>
+  </noscript>
+
+  <Button type="submit" attrs={{ "data-submit": "" }}>
+    Send message
+  </Button>
+
+  <p class="text-sm text-muted">
+    Prefer email? Write to <a href={`mailto:${business.email}`}>{business.email}</a>.
+  </p>
+</form>
+
+<script>
+  import type { FieldErrors } from "../lib/contact.ts";
+
+  type TurnstileApi = { reset: () => void };
+  type ContactResponse = { ok: true } | { ok: false; errors: FieldErrors };
+
+  const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
+
+  // Load Turnstile only when the form is about to scroll into view: its script is the
+  // heaviest thing on the page, and most visitors never reach the form.
+  if (form?.querySelector(".cf-turnstile")) {
+    const loadTurnstile = () => {
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+      script.async = true;
+      document.head.append(script);
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          loadTurnstile();
+        }
+      },
+      { rootMargin: "600px" },
+    );
+    observer.observe(form);
+  }
+
+  if (form) {
+    const status = form.querySelector<HTMLElement>("[data-form-status]");
+    // Written out in full (not built from a variable) so Tailwind finds and generates them.
+    const toneClasses = {
+      success: ["bg-success/10", "text-success"],
+      danger: ["bg-danger/10", "text-danger"],
+    };
+    const submit = form.querySelector<HTMLButtonElement>("[data-submit]");
+
+    const clearErrors = () => {
+      form
+        .querySelectorAll<HTMLElement>("[data-error-for]")
+        .forEach((element) => (element.textContent = ""));
+      form
+        .querySelectorAll("[aria-invalid]")
+        .forEach((element) => element.removeAttribute("aria-invalid"));
+      if (status) {
+        status.textContent = "";
+        status.classList.remove(...toneClasses.success, ...toneClasses.danger);
+      }
+    };
+
+    const showStatus = (message: string, tone: keyof typeof toneClasses) => {
+      if (!status) return;
+      status.textContent = message;
+      status.classList.add(...toneClasses[tone]);
+    };
+
+    const showErrors = (errors: FieldErrors) => {
+      let firstInvalid: HTMLElement | null = null;
+      for (const [field, message] of Object.entries(errors)) {
+        const slot = form.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
+        const input = form.querySelector<HTMLElement>(`[name="${field}"]`);
+        if (slot && message) slot.textContent = message;
+        if (input) {
+          input.setAttribute("aria-invalid", "true");
+          firstInvalid ??= input;
+        }
+      }
+      if (errors.form) showStatus(errors.form, "danger");
+      // Move focus to the first field to fix; its error is announced via aria-describedby.
+      firstInvalid?.focus();
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearErrors();
+      if (submit) submit.disabled = true;
+
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" },
+        });
+        const result = (await response.json()) as ContactResponse;
+        if (result.ok) {
+          form.reset();
+          showStatus(
+            "Thanks! Your message was sent. I'll reply within one business day.",
+            "success",
+          );
+          status?.focus();
+        } else {
+          showErrors(result.errors);
+        }
+      } catch {
+        showStatus(
+          "Your message couldn't be sent. Please try again in a minute, or use the email address below.",
+          "danger",
+        );
+      } finally {
+        if (submit) submit.disabled = false;
+        // A Turnstile token works once, so get a fresh one for the next attempt.
+        (window as unknown as { turnstile?: TurnstileApi }).turnstile?.reset();
+      }
+    });
+  }
+</script>

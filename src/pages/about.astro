@@ -1,0 +1,93 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Section from "../components/Section.astro";
+import Button from "../components/Button.astro";
+import { business } from "../data/business.ts";
+
+const bookHref = business.bookingUrl ?? "/contact";
+
+const background = [
+  {
+    title: "Army National Guard veteran",
+    text: "Six years, including time as an infantry section leader. I learned to plan carefully, show up when I said I would, and finish the job.",
+  },
+  {
+    title: "Engineering student at Valencia College",
+    text: "I'm studying Electrical and Computer Engineering Technology, which is why I care about how sites work underneath, not just how they look.",
+  },
+  {
+    title: "Former AutoZone assistant manager",
+    text: "A year and a half running shifts, scheduling staff and helping customers at the counter. I know what a busy small business day looks like.",
+  },
+];
+
+const promises = [
+  "Straight answers in plain English, with no jargon",
+  "Prices published up front and a written quote before work starts",
+  "Your domain and your site, registered in your name",
+  "A reply within one business day",
+];
+---
+
+<BaseLayout
+  title="About"
+  description="Lamp and Grid is Michael Cogan, an Orlando web developer, Army National Guard veteran and engineering student at Valencia College, building websites for local businesses."
+>
+  <section aria-labelledby="page-title" class="relative overflow-hidden border-b border-line">
+    <div class="bg-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="container-page relative grid items-center gap-10 py-16 sm:py-20 md:grid-cols-[1fr_auto]">
+      <div>
+        <h1 id="page-title" class="text-5xl font-extrabold sm:text-6xl">
+          Hi, I'm Michael.
+        </h1>
+        <p class="mt-5 max-w-2xl text-lg text-muted sm:text-xl">
+          Lamp and Grid is me, Michael Cogan: a web developer in Orlando who builds websites for
+          local businesses. When you hire Lamp and Grid, you talk to the person building your site,
+          from the first call to launch.
+        </p>
+      </div>
+      <!-- TODO: replace with a photo of Michael alone (square, at least 640×640), using
+           Astro's <Image> component from astro:assets so it's resized and compressed. -->
+      <div
+        class="grid size-40 place-items-center rounded-card border border-line bg-surface font-display text-5xl font-extrabold text-ink/70 sm:size-52"
+        role="img"
+        aria-label="Photo of Michael Cogan coming soon"
+      >
+        MC
+      </div>
+    </div>
+  </section>
+
+  <Section id="background" title="Background">
+    <ul class="grid gap-10 md:grid-cols-3 md:gap-8">
+      {background.map((item) => (
+        <li class="border-t-2 border-ink/80 pt-5">
+          <h3 class="text-xl font-bold">{item.title}</h3>
+          <p class="mt-3 text-muted">{item.text}</p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section id="promises" title="What you can count on" class="border-y border-line bg-surface">
+    <ul class="max-w-2xl divide-y divide-line border-y border-line text-lg">
+      {promises.map((promise) => (
+        <li class="py-4">{promise}</li>
+      ))}
+    </ul>
+  </Section>
+
+  <section aria-labelledby="cta-title">
+    <div class="container-page flex flex-col gap-6 py-16 md:flex-row md:items-center md:justify-between">
+      <div>
+        <h2 id="cta-title" class="text-3xl font-extrabold sm:text-4xl">
+          Let's talk about your site
+        </h2>
+        <p class="mt-2 text-lg text-muted">
+          The first 20 minutes are free, and you'll leave with a list of fixes either way.
+        </p>
+      </div>
+      <Button href={bookHref}>Book a free checkup</Button>
+    </div>
+  </section>
+</BaseLayout>

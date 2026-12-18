@@ -1,0 +1,20 @@
+---
+/**
+ * The Lamp and Grid mark: a 2×2 grid with one square lit. Decorative, because the
+ * business name always sits right next to it.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className = "size-7" } = Astro.props;
+---
+
+<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" class={className}>
+  <g fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.6">
+    <rect x="4" y="4" width="11" height="11" rx="1.5"></rect>
+    <rect x="4" y="17" width="11" height="11" rx="1.5"></rect>
+    <rect x="17" y="17" width="11" height="11" rx="1.5"></rect>
+  </g>
+  <rect x="17" y="4" width="11" height="11" rx="1.5" fill="var(--color-accent)"></rect>
+</svg>

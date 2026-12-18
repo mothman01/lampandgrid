@@ -1,0 +1,52 @@
+---
+/**
+ * Structured data (JSON-LD) that tells Google what this business is, where it works
+ * and when it's open. Built entirely from business.ts, so it can't drift from what
+ * the page shows. Check it with Google's Rich Results Test after every launch.
+ */
+import { business } from "../data/business.ts";
+import { schemaDayNames } from "../lib/hours.ts";
+
+interface Props {
+  /** Extra schema.org properties for one site, e.g. { priceRange: "$$" }. */
+  extra?: Record<string, unknown>;
+}
+
+const { extra = {} } = Astro.props;
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": business.schemaType,
+  name: business.name,
+  url: business.url,
+  description: business.description,
+  telephone: business.phone.e164,
+  email: business.email,
+  areaServed: business.serviceAreas.map((city) => ({ "@type": "City", name: city })),
+  openingHoursSpecification: business.hours.map((entry) => ({
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: entry.days.map((day) => schemaDayNames[day]),
+    opens: entry.opens,
+    closes: entry.closes,
+  })),
+  // Service-area businesses leave the address out rather than show a fake one.
+  ...(business.address && {
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: business.address.street,
+      addressLocality: business.address.city,
+      addressRegion: business.address.region,
+      postalCode: business.address.postalCode,
+      addressCountry: "US",
+    },
+  }),
+  ...(business.social.length > 0 && { sameAs: business.social.map((link) => link.url) }),
+  ...extra,
+};
+
+// set:html is safe here because every value comes from our own files, not from
+// visitors. Escaping "<" also stops any value from closing the <script> tag early.
+const json = JSON.stringify(schema).replaceAll("<", "\\u003c");
+---
+
+<script type="application/ld+json" set:html={json} />

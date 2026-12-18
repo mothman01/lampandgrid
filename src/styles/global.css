@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Every color, font and radius the site uses is defined once here, and
+ * Tailwind turns each one into utilities (bg-paper, text-muted, font-display...).
+ *
+ * Lamp and Grid: warm light (amber) on structure (charcoal and grid lines). The names
+ * are roles, not colors: "ink" is text and "paper" is the page, so on this dark site
+ * ink is light and paper is dark.
+ *
+ * Contrast (WCAG 2.2 AA: 4.5:1 for text, 3:1 for field borders and focus rings):
+ *   ink on paper 14.4:1, on surface 12.9:1 · muted on paper 8.1:1, on surface 7.3:1
+ *   accent on paper 8.5:1 · paper text on an accent button 8.5:1
+ *   danger on surface 6.9:1 · success on surface 8.9:1
+ *
+ * Amber is the lamp: keep it for the one main action, the lit grid square and focus
+ * rings. Everything else is charcoal, bone and lines.
+ */
+@theme {
+  --color-ink: #f1ece2;
+  --color-paper: #1a1d21;
+  --color-surface: #22262b;
+  --color-muted: #b9b3a7;
+  --color-line: #3a3f47;
+  --color-accent: #f2a93b;
+  --color-accent-strong: #f7c06a;
+  --color-accent-ink: #1a1d21;
+  --color-danger: #ff8f80;
+  --color-success: #7fd8a4;
+
+  --radius-card: 0.5rem;
+}
+
+/*
+ * The font families come from Astro's font loader (astro.config.mjs), which defines
+ * --font-display-face and --font-body-face with fallback metrics. "inline" makes the
+ * utilities point at those variables directly instead of copying their values.
+ */
+@theme inline {
+  --font-display: var(--font-display-face);
+  --font-sans: var(--font-body-face);
+}
+
+@layer base {
+  html {
+    @apply bg-paper font-sans text-ink antialiased;
+    color-scheme: dark;
+    /* Keep anchor targets clear of the sticky header. */
+    scroll-padding-top: 5rem;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight text-balance;
+  }
+
+  /* Links are underlined bone text, not amber: amber is saved for the main action. */
+  a {
+    @apply text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-accent;
+  }
+
+  /* One focus style everywhere, visible on light and dark surfaces. */
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* The "grid" in Lamp and Grid: faint structural lines behind a section, fading out
+     toward the edges so they never compete with the text on top. Decorative only. */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(241 236 226 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(241 236 226 / 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at 30% 20%, black 30%, transparent 75%);
+  }
+
+  /* Consistent page width and side padding for every section. */
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+}

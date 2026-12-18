@@ -1,0 +1,78 @@
+---
+/**
+ * The frame every page shares: <head> metadata, fonts, structured data, the skip link,
+ * header and footer. Pages pass in only what's different about them.
+ */
+import { Font } from "astro:assets";
+import "../styles/global.css";
+import { business } from "../data/business.ts";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import LocalBusinessSchema from "../components/LocalBusinessSchema.astro";
+
+interface Props {
+  /** Page title. The business name is appended unless this is the business name. */
+  title: string;
+  /** 150–160 characters; Google shows it under the title in search results. */
+  description?: string;
+  /** Social-share image path inside /public, e.g. "/og/home.png" (1200×630). */
+  image?: string;
+  /** Keep thank-you pages and the like out of search results. */
+  noindex?: boolean;
+}
+
+const { title, description = business.description, image, noindex = false } = Astro.props;
+
+const fullTitle = title === business.name ? title : `${title} | ${business.name}`;
+// Canonical URL: this page's path on the real domain (never a preview domain).
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, ""), business.url).href;
+const imageUrl = image ? new URL(image, business.url).href : undefined;
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    <meta name="twitter:card" content={imageUrl ? "summary_large_image" : "summary"} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!-- Preload only the body font: it's what the first screen of text needs. -->
+    <Font cssVariable="--font-body-face" preload />
+    <Font cssVariable="--font-display-face" />
+
+    <LocalBusinessSchema />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-3 focus:text-paper"
+    >
+      Skip to main content
+    </a>
+
+    <Header />
+
+    <!-- tabindex=-1 lets the skip link move keyboard focus here, not just scroll. -->
+    <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
+      <slot />
+    </main>
+
+    <Footer>
+      <slot name="footer" />
+    </Footer>
+  </body>
+</html>
